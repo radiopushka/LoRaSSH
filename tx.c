@@ -1,4 +1,6 @@
-#include "rxtx.c"
+#include "lora.h"
+#include <stdio.h>
+#include <string.h>
 
 int main(int argn,char* argv[]){
 

@@ -1,4 +1,7 @@
-#include "fcntrl.c"
+#include "lora.h"
+#include <stdio.h>
+#include <stdlib.h>
+
 int send_file(char* filename,char* uart_file){
     FILE* f = fopen(filename,"rb");
 
@@ -9,7 +12,7 @@ int send_file(char* filename,char* uart_file){
 
     int frames = get_max_frame_size();
 
-    char* frame = malloc(sizeof(char)*frames);
+    unsigned char* frame = malloc(sizeof(char)*frames);
 
     long lc = frames - 4;
     long tsize = size+4;

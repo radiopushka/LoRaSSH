@@ -36,7 +36,7 @@ int get_max_frame_size(){
     int packet_size = tsize+2;
     return tsize*(packet_size<<3)-1;
 }
-int send_frame(char* frame,int fsize,char* uart_file){
+int send_frame(unsigned char* frame,int fsize,char* uart_file){
 
     int packet_size = tsize+2;
 //partition the packet into LoRa data fragments
