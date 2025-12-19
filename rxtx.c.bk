@@ -1,0 +1,167 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+//configure these based on your device settings
+unsigned long data_rate = 800;//bps
+unsigned long pre_amble = 8 + 4.25;
+unsigned long c = 4;
+unsigned long r = 6;
+
+//----
+
+
+int get_data_timeout(char* file,char* data,size_t size,long usec){
+
+    FILE* f = fopen(file,"rb");
+    /*while(!f){
+        f = fopen(file,"r");
+
+    }*/
+
+    int fd = fileno(f);
+    fd_set read_fds;
+    struct timeval timeout;
+
+    FD_ZERO(&read_fds);
+    FD_SET(fd, &read_fds);
+
+    timeout.tv_sec = usec/1000000;
+    timeout.tv_usec = usec;
+
+    int ready = select(fd + 1, &read_fds, NULL, NULL, &timeout);
+
+    //handle timeout
+    if(ready <= 0){
+        return 0;
+    }
+
+    //now read data
+    char c;
+    char* end = data+size;
+    char* start = data;
+    while(fgetc(f)!=2){
+        int ready = select(fd + 1, &read_fds, NULL, NULL, &timeout);
+        if(ready <= 0){
+            return 0;
+        }
+
+    }
+
+    while((c = fgetc(f))!='\n'){
+        if(c == 0){
+            break;
+        }
+        if(data>=end){
+            fclose(f);
+            return size;
+        }
+        *data = c;
+        data++;
+
+    }
+    if(data<end)
+        *data = 0;
+    data++;
+    fclose(f);
+    return data-start;
+
+}
+int get_data(char* file,char* data,size_t size){
+
+    FILE* f = fopen(file,"rb");
+    /*while(!f){
+        f = fopen(file,"r");
+
+    }*/
+
+
+    //now read data
+    char c;
+    char* end = data+size;
+    char* start = data;
+    while(fgetc(f)!=2){
+
+    }
+
+    while((c = fgetc(f))!='\n'){
+        if(c == 0){
+            break;
+        }
+        if(data>=end){
+            fclose(f);
+            return size;
+        }
+        *data = c;
+        data++;
+
+    }
+    if(data<end)
+        *data = 0;
+    data++;
+    fclose(f);
+    return data-start;
+
+}
+
+
+//terminated by EOF
+void put_data(char* file,char* data,int size,char addrb1,char addrb2,char chan){
+
+    FILE* f = fopen(file,"wb");
+    /*while(!f){
+         f = fopen(file,"w");
+
+    }*/
+    if(addrb1 !=0 || addrb2 != 0){
+        fputc(addrb1,f);
+        fputc(addrb2,f);
+        fputc(chan,f);
+    }
+    fputc(2, f);
+    if(data[size-1]== '\n'){
+        fwrite(data,sizeof(char),size,f);
+
+    }else{
+        char cpd[size+1];
+        memmove(cpd,data,size);
+        cpd[size]='\n';
+        fwrite(cpd,sizeof(char),size+1,f);
+    }
+
+    fclose(f);
+
+}
+void put_data_bin(char* file,char* data,int size,char addrb1,char addrb2,char chan){
+
+    FILE* f = fopen(file,"wb");
+    /*while(!f){
+         f = fopen(file,"w");
+
+    }*/
+    if(addrb1 !=0 || addrb2 != 0){
+        fputc(addrb1,f);
+        fputc(addrb2,f);
+        fputc(chan,f);
+    }
+    fputc(2, f);
+    //print as ascii hex
+    char* end = data+size;
+    for(char* i = data;i<end;i++){
+        fprintf(f,"%x",*i);
+    }
+    fprintf(f,"\n");
+    fclose(f);
+
+}
+
+int check_uart_file(char* file){
+    FILE* f = fopen(file,"rw");
+    if(!f ){
+        return 0;
+    }
+    fclose(f);
+
+    return 1;
+}
+
