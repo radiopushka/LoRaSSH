@@ -41,7 +41,7 @@ int send_frame(unsigned char* frame,int fsize,char* uart_file){
     int packet_size = tsize+2;
 //partition the packet into LoRa data fragments
     int tpackets = fsize/tsize;
-    if(fsize%tsize!=0 && fsize > tsize){
+    if(fsize%tsize!=0 || fsize > tsize){
         tpackets++;
     }
     //if the packet size exceeds frame size, throw error

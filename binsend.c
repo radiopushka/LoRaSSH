@@ -17,7 +17,7 @@ int send_file(char* filename,char* uart_file){
     long lc = frames - 4;
     long tsize = size+4;
     long framen = tsize/lc;
-    if(tsize%lc !=0){
+    if(tsize%lc !=0 ){
         framen++;
     }
 
