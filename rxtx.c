@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <termios.h>
 #include <fcntl.h>
+#include <sys/select.h>
 //configure these based on your device settings
 unsigned long data_rate = 800;//bps
 unsigned long pre_amble = 8 + 4.25;
